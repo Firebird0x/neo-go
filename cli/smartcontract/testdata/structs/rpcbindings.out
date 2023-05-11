@@ -162,31 +162,33 @@ type Invoker interface {
 // ContractReader implements safe contract methods.
 type ContractReader struct {
 	invoker Invoker
+	hash util.Uint160
 }
 
 // NewReader creates an instance of ContractReader using Hash and the given Invoker.
 func NewReader(invoker Invoker) *ContractReader {
-	return &ContractReader{invoker}
+	var hash = Hash
+	return &ContractReader{invoker, hash}
 }
 
 // Block invokes `block` method of contract.
 func (c *ContractReader) Block(b *LedgerBlock) (*LedgerBlock, error) {
-	return itemToLedgerBlock(unwrap.Item(c.invoker.Call(Hash, "block", b)))
+	return itemToLedgerBlock(unwrap.Item(c.invoker.Call(c.hash, "block", b)))
 }
 
 // Contract invokes `contract` method of contract.
 func (c *ContractReader) Contract(mc *ManagementContract) (*ManagementContract, error) {
-	return itemToManagementContract(unwrap.Item(c.invoker.Call(Hash, "contract", mc)))
+	return itemToManagementContract(unwrap.Item(c.invoker.Call(c.hash, "contract", mc)))
 }
 
 // Struct invokes `struct` method of contract.
 func (c *ContractReader) Struct(s *StructsInternal) (*StructsInternal, error) {
-	return itemToStructsInternal(unwrap.Item(c.invoker.Call(Hash, "struct", s)))
+	return itemToStructsInternal(unwrap.Item(c.invoker.Call(c.hash, "struct", s)))
 }
 
 // Transaction invokes `transaction` method of contract.
 func (c *ContractReader) Transaction(t *LedgerTransaction) (*LedgerTransaction, error) {
-	return itemToLedgerTransaction(unwrap.Item(c.invoker.Call(Hash, "transaction", t)))
+	return itemToLedgerTransaction(unwrap.Item(c.invoker.Call(c.hash, "transaction", t)))
 }
 
 // itemToLedgerBlock converts stack item into *LedgerBlock.
